@@ -1,4 +1,4 @@
-# dnt — Dhaval Talekar | Field Notes
+# https://dnt-portfolio.vercel.app/ — Dhaval Talekar | Field Notes
 Release-ready second-edition of the original open-book portfolio.
 
 ## Open
