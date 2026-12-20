@@ -34,7 +34,7 @@ const tags=(items)=>'<div class="tag-line">'+items.map(s=>'<span class="tag">'+h
 const page=(side,content,extra="")=>'<article class="page '+side+'-page '+extra+'">'+content+'<span class="page-number" aria-hidden="true">'+String(current*2+(side==="left"?1:2)).padStart(2,"0")+'</span></article>';
 const eye=s=>'<span class="eyebrow">'+h(s)+'</span>';
 const certCards=arr=>'<div class="cert-grid">'+arr.map(c=>'<div class="cert"><span class="seal" aria-hidden="true">'+h(c[0])+'</span><div><strong>'+h(c[1])+'</strong>'+(c[2]?'<small>'+h(c[2])+'</small>':'')+'</div></div>').join('')+'</div>';
-function home(){return page("left",eye("Personal field notes")+'<span class="intro">Hello, I’m</span><h1>Dhaval<br>Talekar<span style="color:#a75d3e">.</span></h1><p class="role-title">Senior Security Operations Engineer</p><p class="lead">I defend digital systems, strengthen cloud security, and explore the intersection of AI and cyber defence.</p>'+tags(["Cybersecurity","Cloud security","AI-augmented security"])+'<div class="hero-actions"><button class="paper-btn primary" data-go="1">Open my journal</button><button class="paper-btn" data-download>Download CV</button></div><span class="meta-note">India · United Kingdom</span>',"hero-copy")+page("right",'<div class="photo-frame"><img src="assets/portrait.webp" alt="Illustrated portrait of Dhaval Talekar in the mountains"><div class="photo-caption">A moment away from the keyboard.</div></div><span class="margin-note">Always learning, always exploring.</span>',"portrait-page")}
+function home(){return page("left",eye("Personal field notes")+'<span class="intro">Hello, I’m</span><h1>Dhaval<br>Talekar<span style="color:#a75d3e">.</span></h1><p class="role-title">Senior Security Operations Engineer</p><p class="lead">I defend digital systems, strengthen cloud security, and explore the intersection of AI and cyber defence.</p>'+tags(["Cybersecurity","Cloud security","AI-augmented security"])+'<div class="hero-actions"><button class="paper-btn primary" data-go="1">Open my journal</button><button class="paper-btn" data-download>Download CV</button></div><span class="meta-note">India · United Kingdom</span>',"hero-copy")+page("right",'<div class="photo-frame"><img width="1086" height="1448" fetchpriority="high" src="assets/portrait.webp" alt="Illustrated portrait of Dhaval Talekar in the mountains"><div class="photo-caption">A moment away from the keyboard.</div></div><span class="margin-note">Always learning, always exploring.</span>',"portrait-page")}
 function about(){return page("left",eye("About me")+'<h2>Security is both a practice and a mindset.</h2><p class="lead">Senior Security Operations Engineer with 5+ years of experience in enterprise security, cloud infrastructure and AI-augmented security operations.</p><p>I work across Microsoft Sentinel, AWS, Microsoft 365 and Azure, building stronger detections, reviewing cloud controls and using automation to make security operations more effective.</p><p>My foundation in digital forensics helps me connect investigative detail with practical security architecture and risk-aware decisions.</p>')+page("right",eye("Education")+'<h2>Where the journey started.</h2><div class="entry"><h3>M.Sc Information Security and Digital Forensics</h3><p>University of East London, United Kingdom</p></div><div class="entry"><h3>B.Tech Computer Science Engineering</h3><p>Parul Institute of Technology, India</p></div>'+eye("Working across")+'<div class="stats"><div class="stat"><strong>5+</strong><span>Years of security experience</span></div><div class="stat"><strong>4</strong><span>Professional roles in India and the UK</span></div></div><div class="quote">Defence, investigation, automation — different disciplines, one shared purpose.</div>')}
 function experience(){return page("left",eye("Career journey")+'<h2>From analysis to AI education.</h2><p>Select a role to read the corresponding field notes.</p><div class="role-tabs">'+roles.map((r,i)=>'<button class="role-tab '+(i===rolePick?'selected':'')+'" data-role="'+i+'" aria-pressed="'+(i===rolePick)+'"><strong>'+h(r.title)+'</strong><span class="marker" aria-hidden="true">›</span><small>'+h(r.org)+' · '+h(r.date)+'</small></button>').join('')+'</div>')+page("right",eye("Experience details")+'<div id="roleDetail" class="detail-panel">'+roleContent(rolePick)+'</div>')}
 function roleContent(i){let r=roles[i];return '<h3>'+h(r.title)+'</h3><p>'+h(r.org)+'</p><span class="meta">'+h(r.date)+' · '+h(r.place)+'</span>'+list(r.points)}
@@ -98,8 +98,29 @@ let tilt={x:0,y:0,tx:0,ty:0,raf:0};function parallaxFrame(){const s=tilt;s.x+=(s
 function tiltTo(x,y){tilt.tx=x;tilt.ty=y;if(!tilt.raf)tilt.raf=requestAnimationFrame(parallaxFrame)}
 $("perspective").addEventListener("pointermove",e=>{if(flat||motion.matches||transitioning||e.pointerType!=="mouse")return;const r=$("perspective").getBoundingClientRect();tiltTo(clamp((e.clientX-r.left)/r.width-.5,-.5,.5),clamp((e.clientY-r.top)/r.height-.5,-.5,.5))});$("perspective").addEventListener("pointerleave",()=>tiltTo(0,0));
 window.addEventListener("resize",()=>{if(turn&&innerWidth<=760)endTurn(true)});motion.addEventListener?.("change",()=>{if(turn)endTurn(true);if(motion.matches)tiltTo(0,0)});
-document.addEventListener("keydown",e=>{if(e.altKey||e.ctrlKey||e.metaKey||["INPUT","TEXTAREA"].includes(e.target.tagName))return;if(e.key==="ArrowRight"){e.preventDefault();goto(current+1)}else if(e.key==="ArrowLeft"){e.preventDefault();goto(current-1)}});
+document.addEventListener("keydown",e=>{if(e.altKey||e.ctrlKey||e.metaKey||["INPUT","TEXTAREA","SELECT"].includes(e.target.tagName))return;if(e.key==="ArrowRight"){e.preventDefault();goto(current+1)}else if(e.key==="ArrowLeft"){e.preventDefault();goto(current-1)}});
 window.addEventListener("hashchange",()=>{const i=chapters.findIndex(c=>"#"+c[0]===location.hash);if(i>=0)show(i,{updateHash:false})});
-async function toggleSound(){try{if(!ambient){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)throw Error("Audio not supported in this browser");ctx=ctx||new AC();await ctx.resume();volume=ctx.createGain();volume.gain.setValueAtTime(0,ctx.currentTime);volume.gain.linearRampToValueAtTime(.027,ctx.currentTime+1.4);volume.connect(ctx.destination);sources=[110,164.81,220,261.63].map((f,i)=>{let oscillator=ctx.createOscillator(),gain=ctx.createGain();oscillator.type=i===0?"sine":"triangle";oscillator.frequency.value=f;gain.gain.value=[.65,.17,.11,.05][i];oscillator.connect(gain);gain.connect(volume);oscillator.start();return oscillator});ambient=true}else{volume.gain.linearRampToValueAtTime(0,ctx.currentTime+.6);const old=sources.slice();setTimeout(()=>old.forEach(s=>{try{s.stop()}catch{}}),650);ambient=false} $("sound").setAttribute("aria-pressed",ambient);$("soundText").textContent=ambient?"Sound on":"Sound off"}catch(err){$("soundText").textContent="Unavailable";$("sound").title=err.message}}
-$("sound").addEventListener("click",toggleSound);
+const music=$('piano');
+music.loop=true; music.volume=.34;
+ambient=true;
+function labelSound(){
+ $('sound').setAttribute('aria-pressed',String(ambient));
+ $('soundText').textContent=ambient?'Sound on':'Sound off';
+ $('sound').setAttribute('aria-label',ambient?'Mute sound':'Enable sound');
+ $('sound').title=ambient&&music.paused?'Tap the page to start music':'Toggle sound';
+}
+function playMusic(){
+ if(!ambient)return;
+ if(music.paused)music.play().then(labelSound).catch(labelSound);
+}
+function activate(e){
+ if(!ambient||e.target.closest('#sound'))return;
+ try{ctx??=new (window.AudioContext||window.webkitAudioContext)();if(ctx.state==='suspended')ctx.resume().catch(()=>{});}catch{}
+ playMusic();
+}
+document.addEventListener('touchend',activate,true);
+document.addEventListener('click',activate,true);
+document.addEventListener('keydown',activate,true);
+$('sound').onclick=()=>{ambient=!ambient;if(ambient){activate({target:document.body})}else music.pause();labelSound()};
+labelSound();playMusic();
 const start=chapters.findIndex(c=>"#"+c[0]===location.hash);show(start>=0?start:0,{animate:false,updateHash:false});if(!motion.matches)document.querySelector(".book-zone").classList.add("book-entry");
